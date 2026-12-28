@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ayo Lari!</title>
+<meta name="description" content="Game lari 3D untuk anak. Geser, lompat, dan lari di tempat di depan webcam, dan putri atau robot ikut bergerak.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ayo Lari!">
+<meta property="og:description" content="Game lari 3D untuk anak. Geser, lompat, dan lari di tempat di depan webcam, dan putri atau robot ikut bergerak.">
+<meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#c8324f">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#4a1f33;--main:#c8324f;--deep:#8f1f38;--sun:#ffd45e;--card:#fffaf0;--sky:#a9dcec}
+:root[data-hero=robot]{--ink:#17294d;--main:#1f5bd0;--deep:#143f97;--sun:#ffb23e;--card:#f7fbff;--sky:#8fd0f2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--sky);color:var(--ink);font:500 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;pointer-events:none}.layer>*{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Dunia permainan"></canvas>
+
+<style>
+#menu{display:flex;align-items:center;padding:clamp(16px,4vw,64px);overflow-y:auto;touch-action:pan-y;pointer-events:auto}
+#menu .in{width:min(500px,100%);margin-block:auto}
+h1{margin:0;font-weight:800;font-size:clamp(56px,9vw,116px);line-height:.88;color:#fff;letter-spacing:-.02em;paint-order:stroke fill;-webkit-text-stroke:14px var(--main);filter:drop-shadow(0 6px 0 var(--deep))}
+#menu .tag{display:inline-block;margin:20px 0 14px;padding:4px 16px;border-radius:99px;background:var(--card);font-weight:700}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:22px;background:var(--card);font-weight:700;font-size:20px;text-align:left;min-height:68px;box-shadow:0 4px 0 #0002}
+.pick svg{width:46px;height:46px;flex:none}
+.pick [aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px #fff,0 7px 0 1px #0002}
+.name{display:flex;align-items:center;gap:12px;margin:12px 0;padding:6px 8px 6px 18px;border-radius:20px;background:var(--card);font-weight:700}
+.name input{flex:1;padding:8px 14px;border:0;border-radius:14px;background:#0000000f;font-size:18px;height:44px;user-select:text;-webkit-user-select:text}
+.big{display:block;width:100%;padding:14px 22px;border-radius:24px;background:var(--main);color:#fff;font-weight:800;font-size:25px;line-height:1.1;box-shadow:0 7px 0 var(--deep)}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--deep)}
+.alt{padding:10px 18px;border-radius:18px;background:var(--card);font-weight:700;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:flex-start}
+details{flex:1 1 220px;border-radius:18px;background:var(--card);padding:0 16px}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+details label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+details select{height:44px;border-radius:12px;border:2px solid #0002;background:#fff;padding:0 8px;font-size:16px}
+details input{width:24px;height:24px;accent-color:var(--main)}
+details p{margin:4px 0 14px;font-size:15px}
+#msg{margin:14px 0 0;padding:12px 16px;border-radius:18px;background:#fff;font-weight:700}
+@media (max-aspect-ratio:1/1){#menu{align-items:flex-end;padding:16px}#menu .in{margin:0 auto}h1{font-size:56px;-webkit-text-stroke-width:10px}#menu .tag{margin:12px 0 10px}}
+</style>
+<section id="menu" class="layer">
+  <div class="in">
+    <h1>Ayo<br>Lari!</h1>
+    <p class="tag">Badanmu yang jadi kontrolnya</p>
+    <div class="pick" role="group" aria-label="Pilih teman lari">
+      <button id="pPutri" data-hero="putri" aria-pressed="true"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="29" r="16" fill="#3a2230"/><circle cx="24" cy="31" r="12" fill="#d99a6c"/><path d="M13 27q11-10 22 0l-2-9H15z" fill="#3a2230"/><path d="M12 16 11 4l7 6 6-8 6 8 7-6-1 12z" fill="#ffc928" stroke="#e39a12" stroke-width="1.5" stroke-linejoin="round"/><circle cx="19.500" cy="32" r="1.800"/><circle cx="28.500" cy="32" r="1.800"/><path d="M20.500 37q3.500 3 7 0" fill="none" stroke="#9c3b45" stroke-width="2" stroke-linecap="round"/></svg>Putri</button>
+      <button id="pRobot" data-hero="robot" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12V5" stroke="#23324f" stroke-width="3"/><circle cx="24" cy="5" r="4" fill="#ff5d5d"/><rect x="1" y="21" width="46" height="13" rx="5" fill="#ff9f1c"/><rect x="5" y="11" width="38" height="33" rx="11" fill="#fff" stroke="#2f6fe0" stroke-width="2.500"/><rect x="11" y="18" width="26" height="19" rx="7" fill="#23324f"/><ellipse cx="18.500" cy="26" rx="2.800" ry="3.600" fill="#6ff3e4"/><ellipse cx="29.500" cy="26" rx="2.800" ry="3.600" fill="#6ff3e4"/><path d="M21 32q3 2.500 6 0" fill="none" stroke="#6ff3e4" stroke-width="2" stroke-linecap="round"/></svg>Robot</button>
+    </div>
+    <label class="name" for="kid">Nama<input id="kid" maxlength="14" autocomplete="off" placeholder="Siapa yang main?"></label>
+    <button id="goCam" class="big">Main dengan kamera</button>
+    <p id="msg" role="status" hidden></p>
+    <div class="row">
+      <button id="goKey" class="alt">Coba dengan keyboard</button>
+      <details id="set"><summary>Untuk Ayah dan Bunda</summary>
+        <label for="speed">Kecepatan<select id="speed"><option value="7">Santai (3–4 tahun)</option><option value="9" selected>Sedang (5–6 tahun)</option><option value="11.5">Cepat</option></select></label>
+        <label for="dur">Lama main<select id="dur"><option value="45">45 detik</option><option value="75" selected>75 detik</option><option value="120">2 menit</option></select></label>
+        <label for="sens">Kepekaan gerakan<select id="sens"><option value="0.8">Rendah</option><option value="1" selected>Normal</option><option value="1.3">Tinggi</option></select></label>
+        <label for="sound">Musik dan suara<input id="sound" type="checkbox" checked></label>
+        <p>Taruh laptop setinggi meja dan mundur 2–3 meter sampai lutut anak terlihat. Kosongkan lantai di sekitarnya dan tetap temani. Gambar kamera hanya diproses di browser ini, tidak direkam dan tidak dikirim.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+#hud{color:var(--ink)}
+.stars{position:absolute;left:20px;top:18px;display:flex;align-items:center;gap:8px;padding:4px 20px 4px 12px;border-radius:99px;background:var(--card);font-weight:800;font-size:clamp(26px,3.4vw,46px);line-height:1.2;font-variant-numeric:tabular-nums}
+.stars svg{width:1.1em;height:1.1em}
+.road{position:absolute;top:32px;left:clamp(130px,16vw,230px);right:clamp(80px,9vw,130px);height:22px;border-radius:99px;background:var(--card);padding:4px}
+.road i{display:block;height:100%;width:0;border-radius:99px;background:var(--main)}
+#quit{position:absolute;right:20px;top:18px;width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+#cue{position:absolute;left:0;right:0;top:17%;text-align:center;pointer-events:none;font-weight:800;font-size:clamp(52px,11vw,170px);line-height:.95;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.16em var(--main);filter:drop-shadow(0 .05em 0 var(--deep))}
+#cue.pop{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}@keyframes pop{from{transform:scale(.4)}}
+#pip{position:absolute;right:20px;bottom:20px;width:clamp(150px,22vw,340px);border-radius:22px;border:5px solid var(--card);background:#222;overflow:hidden;line-height:0;transition:width .3s,right .3s,bottom .3s}
+#pip canvas{width:100%;height:auto}
+.cal #pip{right:50%;bottom:50%;transform:translate(50%,54%);width:min(68vw,96vh)}
+#steps{position:absolute;left:20px;bottom:20px;padding:6px 18px 10px;border-radius:20px;background:var(--card);font-weight:700}
+#steps b{display:block;width:clamp(110px,14vw,200px);height:14px;border-radius:99px;background:#0002;overflow:hidden}#steps i{display:block;height:100%;width:0;background:var(--sun)}
+#calib{position:absolute;left:0;right:0;top:4%;text-align:center}
+#calib p{display:inline-block;margin:0;padding:8px 26px;border-radius:26px;background:var(--card);font-weight:800;font-size:clamp(22px,3.6vw,46px);line-height:1.15;max-width:92vw}
+#calib b{display:block;height:16px;margin-top:8px;border-radius:99px;background:#0002;overflow:hidden}#calib i{display:block;height:100%;width:0;background:var(--main)}
+</style>
+<section id="hud" class="layer" hidden>
+  <div class="stars" id="starBox"><svg id="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="iconPath" fill="#ffc928" stroke="#e39a12" stroke-width="1.500" stroke-linejoin="round" d=""/></svg><span id="count">0</span></div>
+  <div class="road" id="road"><i id="bar"></i></div>
+  <button id="quit" aria-label="Berhenti dan kembali ke menu"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 3l16 16M19 3 3 19" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button>
+  <div id="cue" role="status"></div>
+  <div id="calib" hidden><p><span id="calText">Menyiapkan kamera…</span><b><i id="calBar"></i></b></p></div>
+  <div id="pip" hidden><canvas id="cam" width="480" height="360"></canvas></div>
+  <div id="steps" hidden>Tenaga lari<b><i id="runBar"></i></b></div>
+</section>
+
+<style>
+#end{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px 5vh;text-align:center}
+#end>div{width:min(560px,100%);padding:18px 24px 24px;border-radius:32px;background:var(--card)}
+#end h2{margin:0;font-weight:800;font-size:clamp(34px,5vw,60px);line-height:1.05}
+#end p{margin:6px 0 16px;font-size:20px;font-weight:700}
+#end .row{justify-content:center;margin-top:20px}
+@media (min-aspect-ratio:1/1){#end{align-items:flex-start;justify-content:center;padding:4vw}#end>div{width:min(480px,46%)}}
+</style>
+<section id="end" class="layer" hidden><div>
+  <h2 id="endTitle"></h2><p id="endText"></p>
+  <button id="again" class="big">Main lagi</button>
+  <div class="row"><button id="home" class="alt">Ganti teman lari</button></div>
+</div></section>
+<video id="vid" playsinline muted hidden></video>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
